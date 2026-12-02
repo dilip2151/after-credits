@@ -12,7 +12,7 @@ class MovieSearchController extends Controller
     public function search(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'query' => ['required', 'string', 'min:2', 'max:100'],
+            'query' => ['required', 'string', 'min:1', 'max:100'],
         ]);
 
         $token = config('services.tmdb.read_token');

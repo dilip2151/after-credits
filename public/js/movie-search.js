@@ -10,6 +10,8 @@ const cancelMatchButton = document.querySelector('#cancel-film-match');
 
 let matchForm = null;
 let activeSearch = null;
+let searchTimer = null;
+searchInput.minLength = 1;
 
 let savingFilm = false;
 let savedListNeedsRefresh = false;
@@ -168,6 +170,16 @@ function createWatchOptions(film) {
     return details;
 }
 
+function createFilmCinemaPanel(film) {
+    return createCinemaShowtimes(film, {
+        editions: new URL(`${encodeURIComponent(film.id)}/cinema-editions`, searchForm.action),
+        showtimes: (editionId) => new URL(
+            `../cinemas/showtimes/${encodeURIComponent(editionId)}`,
+            searchForm.action,
+        ),
+    });
+}
+
 function createFilmRow(film, selectedMatchForm) {
     const row = document.createElement('li');
     row.className = 'film-row search-film-card';
@@ -295,13 +307,7 @@ function createFilmRow(film, selectedMatchForm) {
         'aria-label', `Online platform options for ${filmLabel}`,
     );
 
-    const cinemaPanel = createCinemaShowtimes(film, {
-        editions: new URL(`${encodeURIComponent(film.id)}/cinema-editions`, searchForm.action),
-        showtimes: (editionId) => new URL(
-            `../cinemas/showtimes/${encodeURIComponent(editionId)}`,
-            searchForm.action,
-        ),
-    });
+    const cinemaPanel = createFilmCinemaPanel(film);
     const cinemaSummary = cinemaPanel.querySelector('summary');
     cinemaSummary.textContent = 'Cinemas';
     cinemaSummary.setAttribute('aria-label', `Cinemas and showtimes for ${filmLabel}`);
@@ -315,20 +321,40 @@ function createFilmRow(film, selectedMatchForm) {
 }
 
 function clearSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = null;
     activeSearch?.abort();
     activeSearch = null;
     searchButton.disabled = false;
     searchResults.replaceChildren();
+    searchResults.setAttribute('aria-busy', 'false');
     searchStatus.textContent = '';
 }
+
+function scheduleFilmSearch(event) {
+    clearSearch();
+
+    if (event?.isComposing || searchInput.value.trim().length < 1) {
+        return;
+    }
+
+    searchTimer = setTimeout(() => {
+        searchTimer = null;
+        searchForm.requestSubmit();
+    }, 400);
+}
+
+searchInput.addEventListener('input', scheduleFilmSearch);
+searchInput.addEventListener('compositionstart', clearSearch);
+searchInput.addEventListener('compositionend', scheduleFilmSearch);
 
 searchForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearSearch();
 
     const query = searchInput.value.trim();
-    if (query.length < 2) {
-        searchStatus.textContent = 'Enter at least two characters.';
+    if (query.length < 1) {
+        searchStatus.textContent = 'Enter a film title.';
         return;
     }
 
@@ -339,6 +365,7 @@ searchForm.addEventListener('submit', async (event) => {
     const url = new URL(searchForm.action);
     url.searchParams.set('query', query);
     searchButton.disabled = true;
+    searchResults.setAttribute('aria-busy', 'true');
     searchStatus.textContent = 'Searching for films…';
 
     try {
@@ -376,6 +403,7 @@ searchForm.addEventListener('submit', async (event) => {
         if (activeSearch === request) {
             activeSearch = null;
             searchButton.disabled = false;
+            searchResults.setAttribute('aria-busy', 'false');
         }
     }
 });
@@ -391,7 +419,7 @@ document.querySelectorAll('[data-start-film-match]').forEach((button) => {
         searchInput.value = matchForm.dataset.matchFilm.slice(0, 100);
         searchInput.focus();
 
-        if (searchInput.value.trim().length >= 2) {
+        if (searchInput.value.trim().length >= 1) {
             searchForm.requestSubmit();
         }
     });
@@ -427,7 +455,12 @@ async function showFilmDetails(film, trigger) {
     detailsRequest = request;
 
     filmDetailsTitle.textContent = film.title;
-    filmDetailsContent.replaceChildren();
+    const cinemaPanel = createFilmCinemaPanel(film);
+    cinemaPanel.classList.add('w-100', 'border-top', 'pt-3');
+    const cinemaSummary = cinemaPanel.querySelector('summary');
+    cinemaSummary.textContent = 'Showtimes near me';
+    cinemaSummary.setAttribute('aria-label', `Showtimes near me for ${film.title}`);
+    filmDetailsContent.replaceChildren(cinemaPanel);
     filmDetailsStatus.textContent = 'Loading film details…';
     filmDetailsModal.addEventListener('hidden.bs.modal', () => trigger.focus(), { once: true });
     window.bootstrap.Modal.getOrCreateInstance(filmDetailsModal).show(trigger);
@@ -456,7 +489,7 @@ async function showFilmDetails(film, trigger) {
             poster.height = 144;
             poster.className = 'rounded object-fit-cover';
             poster.addEventListener('error', () => poster.remove(), { once: true });
-            filmDetailsContent.append(poster);
+            cinemaPanel.before(poster);
         }
 
         const description = document.createElement('div');
@@ -470,7 +503,7 @@ async function showFilmDetails(film, trigger) {
         const synopsis = document.createElement('p');
         synopsis.textContent = details.overview || 'No synopsis available.';
         description.append(synopsis);
-        filmDetailsContent.append(description);
+        cinemaPanel.before(description);
         filmDetailsStatus.textContent = '';
     } catch {
         if (!request.signal.aborted) {
