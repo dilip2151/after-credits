@@ -4,252 +4,262 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My watchlist | After Credits</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+
     <style>
-        .watchlist-page .hero {
-            padding-block: clamp(1.25rem, 4vw, 2.5rem);
-        }
-
-        .watchlist-page .add-film-controls {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 0.5rem;
-        }
-
-        .watchlist-page .add-film-controls input {
-            min-width: 0;
-            width: 100%;
-        }
-
-        .watchlist-page button,
-        .watchlist-page summary {
-            min-height: 44px;
-        }
-
-        .watchlist-page summary {
-            box-sizing: border-box;
-            padding-block: 0.6rem;
-            cursor: pointer;
-        }
-
-        .watchlist-page .saved-film {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            align-items: start;
-            gap: 0.75rem;
-            overflow-wrap: anywhere;
-        }
-
-        .saved-film .film-details,
-        .saved-film .film-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.5rem;
-            min-width: 0;
-        }
-
-        .saved-film .film-details h4,
-        .saved-film .film-actions form {
+        body.watchlist-site {
             margin: 0;
-        }
-
-        .saved-film .film-actions .remove-film-button {
-            border-color: transparent;
-            text-decoration: underline;
-        }
-
-        .saved-film [data-watch-error]:empty {
-            display: none;
-        }
-
-        .saved-film .film-availability {
-            min-width: 0;
-            border-top: 1px solid #c4d8ec;
-            padding-top: 0.25rem;
-        }
-
-        .watchlist-page select {
-            max-width: 100%;
-            min-height: 44px;
-        }
-
-        @media (min-width: 44rem) {
-            .watchlist-page .saved-film {
-                grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-            }
-
-            .saved-film .film-actions {
-                justify-content: flex-end;
-            }
-
-            .saved-film .film-availability {
-                grid-column: 1 / -1;
-            }
-        }
-
-        @media (max-width: 24rem) {
-            .watchlist-page .add-film-controls {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-
-        body.after-credits {
             background: #f7f3ed;
             color: #382f3a;
             font-family: system-ui, sans-serif;
-            font-size: 1rem;
             line-height: 1.55;
         }
 
-        .after-credits .container {
-            width: min(72rem, calc(100% - 2rem));
-            max-width: none;
+        .watchlist-site .page-container {
+            width: min(70rem, calc(100% - 2rem));
             margin-inline: auto;
         }
 
-        .after-credits .site-header {
+        .watchlist-site .page-header {
             background: #392d3b;
-            border-bottom: 0;
+            color: #fff;
         }
 
-        .after-credits .site-header a {
-            color: #fff;
+        .page-header nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-block: 0.75rem;
+        }
+
+        .page-header a {
             display: inline-flex;
             align-items: center;
             min-height: 44px;
-            border-color: #8194aa;
+            color: #fff;
+            font-weight: 650;
         }
 
-        .watchlist-page .hero {
+        .page-brand {
+            text-decoration: none;
+        }
+
+        .watchlist-banner {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+            align-items: center;
+            gap: 2rem;
+            overflow: hidden;
             margin-block: 1.5rem;
-            padding: clamp(1rem, 4vw, 2.5rem);
+            padding: clamp(1.25rem, 4vw, 3rem);
             border-radius: 1.25rem;
-            background: #49364a;
+            background: linear-gradient(120deg, #342633, #604858);
             color: #fff;
         }
 
-        .watchlist-page .hero h1 {
-            color: inherit;
-            font-size: clamp(2rem, 6vw, 3.5rem);
-            line-height: 1.1;
+        .watchlist-banner h1 {
             margin: 0;
+            color: inherit;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 750;
+            letter-spacing: -0.04em;
         }
 
-        .watchlist-page .hero h1 em,
-        .watchlist-page .hero .intro {
+        .watchlist-banner h1 em {
             color: #f3dce9;
         }
 
-        .watchlist-page .ticket {
-            box-shadow: none;
-            background: #e7f1ff;
-            color: #382f3a;
-            border-radius: 1rem;
+        .watchlist-banner .banner-intro {
+            max-width: 34ch;
+            margin: 0.75rem 0 0;
+            color: #faedf5;
         }
 
-        .watchlist-page .ticket h2 {
+        .banner-posters {
+            position: absolute;
+            z-index: -1;
+            inset: 0 25% 0 15%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.22;
+            pointer-events: none;
+        }
+
+        .banner-posters img {
+            width: clamp(4rem, 12vw, 9rem);
+            min-width: 0;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            border-radius: 0.6rem;
+            transform: rotate(-8deg);
+        }
+
+        .banner-posters img + img {
+            margin-left: -1rem;
+        }
+
+        .banner-posters img:nth-child(even) {
+            transform: rotate(8deg);
+        }
+
+        .watchlist-totals {
+            padding: 1rem;
+            border: 1px solid #aa8fa7;
+            border-radius: 1rem;
+            background: #49364a;
+        }
+
+        .watchlist-totals h2 {
+            margin: 0 0 0.75rem;
+            color: #fff;
             font-size: 1rem;
         }
 
-        .watchlist-workspace {
+        .count-grid {
             display: grid;
-            gap: 1rem;
-            align-items: start;
-            padding-bottom: 2rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
         }
 
-        .watchlist-page .watchlist-workspace > .collection {
-            min-width: 0;
-            margin: 0;
-            padding: clamp(1rem, 3vw, 1.5rem);
+        .count-grid a {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            padding: 0.75rem;
+            border-radius: 0.6rem;
+            background: #e7efdf;
+            color: #304332;
+            text-decoration: none;
+        }
+
+        .count-grid a:last-child {
+            background: #eee5f3;
+            color: #44334a;
+        }
+
+        .count-grid strong {
+            font-size: 2rem;
+            line-height: 1.1;
+        }
+
+        .page-navigation {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+
+        .page-navigation a {
+            display: grid;
+            place-items: center;
+            min-height: 44px;
+            padding: 0.65rem;
+            border: 1px solid #ddd2da;
+            border-radius: 0.65rem;
+            background: #fff;
+            color: #44334a;
+            font-weight: 650;
+            text-align: center;
+        }
+
+        .watchlist-site [aria-current="page"] {
+            outline: 2px solid #765181;
+            outline-offset: 2px;
+        }
+
+        .content-panel {
+            margin-bottom: 1.5rem;
+            padding: clamp(1rem, 3vw, 1.75rem);
             border: 1px solid #ddd2da;
             border-radius: 1rem;
             background: #fff;
         }
 
-        .watchlist-workspace > .collection > h2 {
-            margin: 0 0 0.75rem;
-            font-size: 1.35rem;
+        .content-panel > h2 {
+            margin: 0 0 1rem;
+            font-size: 1.5rem;
         }
 
-        .watchlist-page summary {
-            color: #44334a;
-            font-weight: 650;
-        }
-
-        .watchlist-page .film-row {
-            background: #faf7f2;
-            border: 1px solid #ddd2da;
-            border-radius: 0.8rem;
-            padding: 0.85rem;
-            overflow-wrap: anywhere;
-            min-width: 0;
-        }
-
-        .watchlist-page .film-row + .film-row {
-            margin-top: 0.65rem;
-        }
-
-        .watchlist-page .saved-film .film-actions {
-            max-width: 100%;
-        }
-
-        .watchlist-page .film-availability > details {
-            padding-inline: 0.65rem;
-            border-radius: 0.5rem;
-            background: #eaf0e7;
-        }
-
-        .watchlist-page .film-availability > details + details {
+        .search-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 0.65rem;
             margin-top: 0.4rem;
         }
 
-        .watchlist-page #film-search-status:empty,
-        .watchlist-page #film-search-results:empty {
-            display: none;
-        }
-
-        .after-credits :focus-visible {
-            outline: 3px solid #765181;
-            outline-offset: 3px;
-        }
-
-
-        @media (max-width: 44rem) {
-            .watchlist-page .hero {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr);
-                gap: 1rem;
-            }
-
-            .watchlist-page .ticket {
-                width: auto;
-                min-width: 0;
-            }
-        }
-        .watchlist-group + .watchlist-group {
-            border-top: 1px solid #ddd2da;
-            margin-top: 1.5rem;
-            padding-top: 1rem;
-        }
-
-        .watchlist-group > h3 {
-            margin: 0 0 0.65rem;
-            font-size: 1.05rem;
-        }
-
-        .watchlist-group [hidden] {
-            display: none;
-        }
-
-        .saved-film .rewatch-options {
+        .watchlist-site input {
+            box-sizing: border-box;
             min-width: 0;
-            grid-column: 1 / -1;
+            width: 100%;
+            min-height: 44px;
         }
 
-        .saved-film .saved-film-poster {
+        .watchlist-site button {
+            min-height: 44px;
+            max-width: 100%;
+            border-radius: 0.65rem;
+            white-space: normal;
+        }
+
+        .watchlist-site button:not(.secondary):not(.btn-close) {
+            background: #5b405d;
+            color: #fff;
+        }
+
+        .watchlist-site .secondary {
+            border-color: #cdbace;
+            background: #f1e8f2;
+            color: #44334a;
+        }
+
+        .watchlist-site .film-list {
+            display: grid;
+            gap: 0.75rem;
+            margin: 1rem 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .watchlist-site .film-row {
+            min-width: 0;
+            padding: 1rem;
+            border: 1px solid #ddd2da;
+            border-radius: 0.85rem;
+            background: #faf7f2;
+            overflow-wrap: anywhere;
+        }
+
+        .watchlist-site .saved-film {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 0.85rem;
+        }
+
+        .saved-film .film-details {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+        }
+
+        .saved-film h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .saved-film-poster {
             display: grid;
             place-items: center;
             flex: 0 0 3.5rem;
@@ -257,513 +267,297 @@
             aspect-ratio: 2 / 3;
             overflow: hidden;
             border-radius: 0.5rem;
-            background: #e9e1eb;
-            color: #5b4a60;
+            background: #eee5f3;
             font-size: 0.7rem;
             text-align: center;
         }
 
-        .saved-film .saved-film-poster img {
+        .saved-film-poster img {
             display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        .watchlist-shortcuts {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .watchlist-shortcuts a {
-            display: grid;
-            place-items: center;
-            min-height: 44px;
-            padding: 0.5rem;
-            border: 1px solid #ddd2da;
-            border-radius: 0.65rem;
-            background: #fff;
-            color: #44334a;
-            font-weight: 650;
-            text-align: center;
-        }
-
-        .watchlist-shortcuts a[aria-current="page"],
-        .watchlist-shortcuts a:hover {
-            background: #44334a;
-            color: #fff;
-        }
-
-        .watchlist-page .watchlist-group > h3 {
-            color: #44334a;
-            font-size: 1.15rem;
-            margin-bottom: 0.85rem;
-            scroll-margin-top: 1rem;
-        }
-
-        .watchlist-page .saved-film .film-details {
-            display: grid;
-            grid-template-columns: 3.5rem minmax(0, 1fr);
-            gap: 0.75rem;
-        }
-
-        .watchlist-page .saved-film .film-details h4 {
-            font-size: 1.05rem;
-            line-height: 1.35;
-        }
-
-        .watchlist-page .saved-film .film-details .status {
-            grid-column: 2;
-            justify-self: start;
-        }
-
-        .watchlist-page .film-availability > details[open] {
-            padding-bottom: 0.65rem;
-        }
-
-        .watchlist-page [data-page-panel][hidden],
-        .watchlist-page [data-watchlist-overview][hidden] {
-            display: none;
-        }
-
-        .watchlist-page .watchlist-workspace {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .watchlist-page[data-view] .watchlist-shortcuts {
-            margin-top: 1rem;
-        }
-
-        .watchlist-page[data-view] .watchlist-group {
-            border: 0;
-            margin: 0;
-            padding: 0;
-        }
-        .watchlist-page .watchlist-count-links {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.5rem;
-        }
-
-        .watchlist-count-links a {
+        .film-actions {
             display: flex;
-            flex-direction: column;
-            gap: 0.2rem;
-            min-height: 44px;
-            padding: 0.55rem;
-            border: 1px solid #cdbace;
-            border-radius: 0.6rem;
-            background: #fff;
-            color: #44334a;
-            text-decoration: none;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .film-actions form {
+            margin: 0;
+        }
+
+        .film-availability {
+            grid-column: 1 / -1;
+        }
+
+        .watchlist-site a {
             overflow-wrap: anywhere;
         }
 
-        .watchlist-count-links a:hover,
-        .watchlist-count-links a[aria-current="page"] {
-            background: #44334a;
-            color: #fff;
+        .watchlist-site :focus-visible {
+            outline: 3px solid #765181;
+            outline-offset: 3px;
         }
 
-        .watchlist-count-links strong {
-            font-size: clamp(1.35rem, 4vw, 2rem);
-            line-height: 1.1;
+        .watchlist-site [hidden] {
+            display: none !important;
         }
 
-        .watchlist-page .hero {
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
+        .watchlist-site .error:empty,
+        #film-search-status:empty {
+            display: none;
         }
 
-        .watchlist-poster-stack {
-            position: absolute;
-            z-index: -1;
-            inset: 0 38% 0 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            pointer-events: none;
-            opacity: 0.22;
-        }
-
-        .watchlist-poster-stack img {
-            flex: 0 1 auto;
-            width: clamp(5rem, 15vw, 12rem);
-            min-width: 0;
-            height: auto;
-            aspect-ratio: 2 / 3;
-            object-fit: cover;
-            border-radius: 0.65rem;
-            box-shadow: 0 8px 24px #08172c;
-            transform: rotate(-9deg);
-        }
-
-        .watchlist-poster-stack img + img {
-            margin-inline-start: -1.15rem;
-        }
-
-        .watchlist-poster-stack img:nth-child(even) {
-            transform: rotate(9deg);
-        }
-
-        @media (max-width: 44rem) {
-            .watchlist-poster-stack {
-                inset: 0;
-            }
-        }
-
-        body.after-credits {
+        #film-details-modal .modal-content {
             background: #f7f3ed;
-        }
-
-        .watchlist-page .hero {
-            align-items: center;
-            gap: clamp(1rem, 4vw, 3rem);
-            padding: clamp(1.25rem, 5vw, 3.75rem);
-            border: 1px solid #715868;
-            border-radius: 1.5rem;
-            background: linear-gradient(120deg, #342633, #604858);
-            box-shadow: 0 16px 35px #392d3b24;
-        }
-
-        .watchlist-page .hero h1 {
-            font-weight: 750;
-            letter-spacing: -0.045em;
-        }
-
-        .watchlist-page .hero .intro {
-            max-width: 32ch;
-            margin-bottom: 0;
-        }
-
-        .watchlist-poster-stack {
-            inset-inline: 4% 32%;
-            justify-content: flex-end;
-            opacity: 0.38;
-            mask-image: linear-gradient(90deg, transparent, #000 48%);
-        }
-
-        .watchlist-poster-stack img {
-            width: clamp(5rem, 13vw, 10rem);
-            border: 1px solid #bda3b5;
-        }
-
-        .watchlist-page .ticket {
-            padding: clamp(0.85rem, 3vw, 1.5rem);
-            background: #49364a;
-            border: 1px solid #aa8fa7;
-            color: #fff;
-            box-shadow: 0 10px 28px #07182755;
-        }
-
-        .watchlist-page .ticket h2 {
-            color: #faedf5;
-        }
-
-        .watchlist-count-links a {
-            padding: clamp(0.55rem, 2vw, 0.9rem);
-            background: #eee5f3;
-            font-weight: 650;
-        }
-
-        .watchlist-page .watchlist-workspace > .collection {
-            padding: clamp(1rem, 3vw, 2rem);
-            border-radius: 1.15rem;
-            box-shadow: 0 8px 24px #392d3b0b;
-        }
-
-        .watchlist-page #film-search-title {
-            font-size: clamp(1.4rem, 3vw, 1.85rem);
-            letter-spacing: -0.025em;
-        }
-
-        .watchlist-page .add-film-controls input {
-            min-height: 44px;
-            border-radius: 0.65rem;
-        }
-
-        .watchlist-page .add-film-controls button {
-            border-radius: 0.65rem;
+            color: #382f3a;
         }
 
         @media (max-width: 44rem) {
-            .watchlist-poster-stack {
-                inset: 0 0 auto;
-                height: 12rem;
-                opacity: 0.25;
+            .watchlist-banner {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1.25rem;
+            }
+
+            .watchlist-site .saved-film {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
-        .watchlist-page .watchlist-count-links a:first-child:not([aria-current]):not(:hover):not(:focus-visible) {
-            background: #e7efdf;
-            color: #304332;
-        }
 
-        .watchlist-page .watchlist-count-links a:hover,
-        .watchlist-page .watchlist-count-links a:focus-visible,
-        .watchlist-page .watchlist-count-links a[aria-current="page"] {
-            background: #5b405d;
-            color: #fff;
-        }
-
-        .watchlist-page button:not(.secondary) {
-            background: #5b405d;
-            color: #fff;
-        }
-
-        .watchlist-page .secondary {
-            background: #f1e8f2;
-            border-color: #cdbace;
-            color: #44334a;
-        }
-
-        .watchlist-page .status[data-watched="true"] {
-            background: #e7efdf;
-            color: #304332;
-        }
-
-        .watchlist-page .search-film-poster,
-        .watchlist-page .search-film-options > details {
-            background: #eee5f3;
-            color: #44334a;
+        @media (max-width: 24rem) {
+            .search-controls {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
     </style>
-    <script src="{{ asset('js/cinema-showtimes.js') }}" defer></script>
+
     <script src="{{ asset('js/movie-search.js') }}" defer></script>
 </head>
-<body class="after-credits">
+
+<body class="watchlist-site">
     @php
-        $watchedCount = $items->where('watched', true)->count();
-        $unwatchedCount = $items->count() - $watchedCount;
+        $watchedItems = $items->where('watched', true);
+        $unwatchedItems = $items->where('watched', false);
+        $bannerFilms = $items->filter(fn ($item) => $item->tmdb_id)->take(4);
     @endphp
 
-    <header class="site-header">
-        <div class="container">
-            <nav aria-label="Main navigation"
-                 style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
-                <a class="brand" href="{{ url('/watchlist') }}" style="margin-inline-end: auto;">
-                    <span class="brand-mark" aria-hidden="true">▶</span>
-                    After Credits
-                </a>
-                <a href="{{ route('credits.index') }}">Credits</a>
-            </nav>
-        </div>
+    <header class="page-header">
+        <nav class="page-container" aria-label="Main navigation">
+            <a class="page-brand" href="{{ url('/watchlist') }}">
+                ▶ After Credits
+            </a>
+            <a href="{{ route('credits.index') }}">Credits</a>
+        </nav>
     </header>
 
-    <main class="container watchlist-page">
-        <section class="hero" aria-labelledby="page-title">
+    <main class="page-container">
+        <section class="watchlist-banner" aria-labelledby="page-title">
             <div>
                 <h1 id="page-title">My <em>watchlist</em></h1>
-                <p class="intro">Keep track of the films you want to see and the ones you’ve watched.</p>
-                @php
-                    $filmsWithTmdbIds = $items->filter(fn ($item) => $item->tmdb_id);
-                    $bannerFilms = $filmsWithTmdbIds->reject(fn ($item) => $item->watched)->take(2)
-                        ->concat($filmsWithTmdbIds->filter(fn ($item) => $item->watched)->take(2));
-                @endphp
-
-                @if ($bannerFilms->isNotEmpty())
-                    <div class="watchlist-poster-stack" aria-hidden="true">
-                        @foreach ($bannerFilms as $film)
-                            <img src="{{ route('watchlist.poster', ['item' => $film->id]) }}"
-                                 alt="" width="64" height="96" decoding="async"
-                                 onerror="this.remove()">
-                        @endforeach
-                    </div>
-                @endif
+                <p class="banner-intro">
+                    Keep track of the films you want to see and the ones you’ve watched.
+                </p>
             </div>
 
-            <aside class="ticket" aria-labelledby="ticket-title">
-                <h2 id="ticket-title">Watchlist at a glance</h2>
-                <div class="ticket-counts watchlist-count-links">
+            <div class="banner-posters" aria-hidden="true">
+                @foreach ($bannerFilms as $film)
+                    <img src="{{ route('watchlist.poster', ['item' => $film->id]) }}"
+                         alt=""
+                         width="96"
+                         height="144"
+                         onerror="this.remove()">
+                @endforeach
+            </div>
+
+            <aside class="watchlist-totals" aria-labelledby="totals-title">
+                <h2 id="totals-title">Watchlist at a glance</h2>
+
+                <div class="count-grid">
                     <a href="#yet-to-watch" data-view-link="yet-to-watch">
                         <span>Yet to watch</span>
-                        <strong id="unwatched-count">{{ $unwatchedCount }}</strong>
+                        <strong id="unwatched-count">{{ $unwatchedItems->count() }}</strong>
                     </a>
+
                     <a href="#watched" data-view-link="watched">
                         <span>Watched</span>
-                        <strong id="watched-count">{{ $watchedCount }}</strong>
+                        <strong id="watched-count">{{ $watchedItems->count() }}</strong>
                     </a>
                 </div>
             </aside>
         </section>
 
-        <nav class="watchlist-shortcuts" aria-label="Watchlist shortcuts">
+        <nav class="page-navigation" aria-label="Watchlist navigation">
             <a href="#find-a-film" data-view-link="find-a-film">Find a film</a>
             <a href="{{ route('cinemas.index') }}">Cinema Finder</a>
         </nav>
 
-        <div class="watchlist-workspace">
-            <section class="collection" data-page-panel="find-a-film" aria-labelledby="film-search-title">
-                <h2 id="film-search-title">Find a film</h2>
+        <section class="content-panel"
+                 data-page-panel="find-a-film"
+                 aria-labelledby="film-search-title">
+            <h2 id="film-search-title">Find a film</h2>
 
-                <form id="film-search-form" class="add-film" method="GET"
-                      action="{{ route('movies.search') }}">
-                    <label for="film-query">Film title to search</label>
-                    <div class="add-film-controls">
-                        <input id="film-query" name="query" type="search"
-                               minlength="2" maxlength="100" required>
-                        <button type="submit">Search</button>
-                    </div>
-                </form>
+            <form id="film-search-form"
+                  method="GET"
+                  action="{{ route('movies.search') }}">
+                <label for="film-query">Film title to search</label>
 
-                <div id="film-match-controls" hidden>
-                    <p id="film-match-status" role="status"></p>
-                    <button id="cancel-film-match" class="secondary" type="button">
-                        Cancel matching
-                    </button>
+                <div class="search-controls">
+                    <input id="film-query"
+                           name="query"
+                           type="search"
+                           minlength="1"
+                           maxlength="100"
+                           autocomplete="off"
+                           required>
+                    <button type="submit">Search</button>
                 </div>
+            </form>
 
-                <p id="film-search-status" role="status"></p>
-                <ul id="film-search-results" class="film-list" role="list"></ul>
+            <p id="film-search-status" role="status"></p>
+            <ul id="film-search-results" class="film-list" role="list"></ul>
 
-                <form method="POST" action="{{ route('watchlist.store') }}" hidden>
-                    @csrf
-                    <input id="title" name="title" type="hidden">
-                </form>
+            <form method="POST"
+                  action="{{ route('watchlist.store') }}"
+                  hidden>
+                @csrf
+                <input id="title" name="title" type="hidden">
+            </form>
 
-                @error('title')
-                    <p class="error" role="alert">{{ $message }}</p>
-                @enderror
+            @error('title')
+                <p class="error" role="alert">{{ $message }}</p>
+            @enderror
 
-                @error('tmdb_id')
-                    <p class="error" role="alert">{{ $message }}</p>
-                @enderror
-            </section>
+            @error('tmdb_id')
+                <p class="error" role="alert">{{ $message }}</p>
+            @enderror
+        </section>
 
-            <section class="collection" data-page-panel="saved" aria-label="Watchlist films" hidden>
+        @foreach ([
+            'yet-to-watch' => ['Yet to watch', $unwatchedItems],
+            'watched' => ['Watched', $watchedItems],
+        ] as $view => [$heading, $films])
+            <section class="content-panel"
+                     data-page-panel="{{ $view }}"
+                     aria-labelledby="{{ $view }}-heading"
+                     hidden>
+                <h2 id="{{ $view }}-heading" tabindex="-1">{{ $heading }}</h2>
 
-                @foreach ([
-                    'unwatched' => ['Yet to watch', $items->reject(fn ($item) => $item->watched), 'Search for a film and select Add to watchlist.'],
-                    'watched' => ['Watched', $items->filter(fn ($item) => $item->watched), 'Films you mark as watched will appear here.'],
-                ] as $group => [$heading, $groupItems, $emptyMessage])
-                    <section class="watchlist-group" data-page-panel="{{ $group === 'unwatched' ? 'yet-to-watch' : 'watched' }}" aria-labelledby="{{ $group }}-heading">
-                        <h3 id="{{ $group }}-heading">{{ $heading }}</h3>
-                        <p id="{{ $group }}-empty" class="empty-state" @if ($groupItems->isNotEmpty()) hidden @endif>{{ $emptyMessage }}</p>
-                        <ul id="{{ $group }}-films" class="film-list" role="list" @if ($groupItems->isEmpty()) hidden @endif>
-                            @foreach ($groupItems as $item)
-                                <li class="film-row saved-film">
-                                    <div class="film-details">
-                                        <span class="saved-film-poster" aria-hidden="true">
-                                            @if ($item->tmdb_id)
-                                                <img src="{{ route('watchlist.poster', ['item' => $item->id]) }}"
-                                                     alt="" width="56" height="84" loading="lazy" decoding="async"
-                                                     onerror="this.parentElement.textContent = 'No poster'">
-                                            @else
-                                                No poster
-                                            @endif
-                                        </span>
-                                        <h4>{{ $item->title }}</h4>
-                                        <span class="status" data-watch-status tabindex="-1"
-                                              @unless ($item->watched) hidden @endunless
-                                              data-watched="{{ $item->watched ? 'true' : 'false' }}">
-                                            {{ $item->watched ? 'Watched' : 'Unwatched' }}
-                                        </span>
-                                    </div>
+                <p data-list-empty @if ($films->isNotEmpty()) hidden @endif>
+                    No films in this list yet.
+                </p>
 
-                                    <div class="film-actions">
-                                        @unless ($item->watched)
-                                            <form method="POST" data-mark-watched
-                                                  action="{{ route('watchlist.mark-watched', ['item' => $item->id]) }}">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button class="secondary" type="submit"
-                                                        aria-label="Mark as watched: {{ $item->title }}">
-                                                    Mark as watched
-                                                </button>
-                                                <p class="error" role="alert" data-watch-error></p>
-                                            </form>
-                                        @endunless
-
-                                        <form method="POST" data-remove-film="{{ $item->title }}"
-                                              action="{{ route('watchlist.destroy', ['item' => $item->id]) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="secondary remove-film-button" type="submit"
-                                                    aria-label="Remove {{ $item->title }} from watchlist">
-                                                Remove
-                                            </button>
-                                        </form>
-
-                                        @unless ($item->tmdb_id)
-                                            <form method="POST" data-match-film="{{ $item->title }}"
-                                                  action="{{ route('watchlist.match', ['item' => $item->id]) }}">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="tmdb_id" value="">
-                                                <button class="secondary" type="button" data-start-film-match hidden
-                                                        aria-label="Match film: {{ $item->title }}">
-                                                    Match film
-                                                </button>
-                                            </form>
-                                        @endunless
-                                    </div>
-
+                <ul id="{{ $view }}-films" class="film-list" role="list">
+                    @foreach ($films as $item)
+                        <li class="film-row saved-film">
+                            <div class="film-details">
+                                <span class="saved-film-poster" aria-hidden="true">
                                     @if ($item->tmdb_id)
-                                        <div class="film-availability" data-saved-watch-options
-                                             data-tmdb-id="{{ $item->tmdb_id }}"
-                                             data-film-title="{{ $item->title }}"
-                                             data-editions-url="{{ route('movies.cinema-editions', ['movie' => $item->tmdb_id], false) }}"
-                                             data-showtimes-url="{{ route('cinemas.showtimes', ['film' => 'MOVIEGLU_ID'], false) }}"></div>
+                                        <img src="{{ route('watchlist.poster', ['item' => $item->id]) }}"
+                                             alt=""
+                                             width="56"
+                                             height="84"
+                                             loading="lazy"
+                                             onerror="this.parentElement.textContent = 'No poster'">
                                     @else
-                                        <div class="film-availability">
-                                            <a href="#find-a-film">Find watch options for {{ $item->title }} in film search</a>
-                                        </div>
+                                        No poster
                                     @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    </section>
-                @endforeach
+                                </span>
+
+                                <h3>{{ $item->title }}</h3>
+                            </div>
+
+                            <div class="film-actions">
+                                @unless ($item->watched)
+                                    <form method="POST"
+                                          data-mark-watched
+                                          action="{{ route('watchlist.mark-watched', ['item' => $item->id]) }}">
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button class="secondary"
+                                                type="submit"
+                                                aria-label="Mark {{ $item->title }} as watched">
+                                            Mark as watched
+                                        </button>
+
+                                        <p class="error" role="alert" data-watch-error></p>
+                                    </form>
+                                @endunless
+
+                                <form method="POST"
+                                      data-remove-film="{{ $item->title }}"
+                                      action="{{ route('watchlist.destroy', ['item' => $item->id]) }}">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button class="secondary"
+                                            type="submit"
+                                            aria-label="Remove {{ $item->title }}">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+
+                            @if ($item->tmdb_id && !$item->watched)
+                                <div class="film-availability" data-saved-watch-link>
+                                    <a href="https://www.themoviedb.org/movie/{{ $item->tmdb_id }}/watch?locale=GB"
+                                       aria-label="Where to watch {{ $item->title }} in the UK">
+                                        Where to watch
+                                    </a>
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
             </section>
-        </div>
+        @endforeach
     </main>
 
-    <div class="modal fade" id="film-details-modal" tabindex="-1" aria-labelledby="film-details-title"
-         aria-hidden="true" data-details-url="{{ route('movies.details', ['movie' => 'MOVIE_ID'], false) }}">
+    <div class="modal fade"
+         id="film-details-modal"
+         tabindex="-1"
+         aria-labelledby="film-details-title"
+         aria-hidden="true"
+         data-details-url="{{ route('movies.details', ['movie' => 'MOVIE_ID'], false) }}">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
-            <div class="modal-content" style="background:#f7f3ed;color:#382f3a">
+            <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title fs-5" id="film-details-title">Film details</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
                 </div>
+
                 <div class="modal-body">
-                    <p id="film-details-status" role="status" class="mb-0"></p>
-                    <div id="film-details-content" class="d-flex flex-wrap align-items-start gap-3"></div>
+                    <p id="film-details-status" role="status"></p>
+                    <div id="film-details-content"
+                         class="d-flex flex-wrap align-items-start gap-3"></div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        const watchlistPage = document.querySelector('.watchlist-page');
-        const viewLinks = [...watchlistPage.querySelectorAll('[data-view-link]')];
+        const pagePanels = document.querySelectorAll('[data-page-panel]');
+        const navigationLinks = document.querySelectorAll('[data-view-link]');
 
-        function showWatchlistView() {
-            const view = window.location.hash.slice(1);
-            const selected = viewLinks.some((link) => link.dataset.viewLink === view);
+        function showSelectedView() {
+            const requestedView = window.location.hash.slice(1);
+            const validViews = ['find-a-film', 'yet-to-watch', 'watched'];
 
-            if (selected) {
-                watchlistPage.dataset.view = view;
-            } else {
-                delete watchlistPage.dataset.view;
-            }
+            const view = validViews.includes(requestedView)
+                ? requestedView
+                : 'find-a-film';
 
-            watchlistPage.querySelectorAll('[data-watchlist-overview]').forEach((element) => {
-                element.hidden = selected;
+            pagePanels.forEach((panel) => {
+                panel.hidden = panel.dataset.pagePanel !== view;
             });
 
-            watchlistPage.querySelectorAll('[data-page-panel]').forEach((panel) => {
-                const name = panel.dataset.pagePanel;
-                const showingList = view === 'yet-to-watch' || view === 'watched';
-                panel.hidden = name === 'saved'
-                    ? !showingList
-                    : selected && name !== view;
-            });
-
-            viewLinks.forEach((link) => {
+            navigationLinks.forEach((link) => {
                 if (link.dataset.viewLink === view) {
                     link.setAttribute('aria-current', 'page');
                 } else {
@@ -772,68 +566,16 @@
             });
         }
 
-        window.addEventListener('hashchange', showWatchlistView);
-        showWatchlistView();
-
-        watchlistPage.addEventListener('click', (event) => {
-            if (event.target.closest('[data-start-film-match]')) {
-                window.location.hash = 'find-a-film';
-                showWatchlistView();
-            }
-        }, true);
-
-        function wrapRewatchOptions(card) {
-            const availability = card.querySelector('.film-availability');
-            const disclosure = document.createElement('details');
-            disclosure.className = 'rewatch-options';
-
-            const summary = document.createElement('summary');
-            summary.textContent = 'Watch again';
-            summary.setAttribute('aria-label', `Watch ${card.querySelector('h4').textContent} again`);
-
-            availability.before(disclosure);
-            disclosure.append(summary, availability);
-
-            availability.querySelectorAll('details').forEach((panel) => {
-                panel.open = false;
-            });
-        }
-
-        document.querySelectorAll('#watched-films > .saved-film').forEach(wrapRewatchOptions);
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('[data-saved-watch-options]').forEach((container) => {
-                const film = {
-                    id: container.dataset.tmdbId,
-                    title: container.dataset.filmTitle,
-                };
-
-                const onlineOptions = createWatchOptions(film);
-                const onlineSummary = onlineOptions.querySelector('summary');
-                onlineSummary.textContent = 'Online platform';
-                onlineSummary.setAttribute('aria-label', `Online platform options for ${film.title}`);
-
-                const cinemaOptions = createCinemaShowtimes(film, {
-                    editions: container.dataset.editionsUrl,
-                    showtimes: (editionId) => container.dataset.showtimesUrl.replace(
-                        'MOVIEGLU_ID',
-                        encodeURIComponent(editionId),
-                    ),
-                });
-                const cinemaSummary = cinemaOptions.querySelector('summary');
-                cinemaSummary.textContent = 'Cinemas';
-                cinemaSummary.setAttribute('aria-label', `Cinemas showing ${film.title}`);
-
-                container.append(onlineOptions, cinemaOptions);
-            });
-        });
-
-        const watchedCount = document.querySelector('#watched-count');
-        const unwatchedCount = document.querySelector('#unwatched-count');
+        window.addEventListener('hashchange', showSelectedView);
+        showSelectedView();
 
         document.querySelectorAll('[data-remove-film]').forEach((form) => {
             form.addEventListener('submit', (event) => {
-                if (!window.confirm(`Remove "${form.dataset.removeFilm}" from your watchlist?`)) {
+                const confirmed = window.confirm(
+                    `Remove "${form.dataset.removeFilm}" from your watchlist?`
+                );
+
+                if (!confirmed) {
                     event.preventDefault();
                 }
             });
@@ -844,8 +586,6 @@
                 event.preventDefault();
 
                 const button = form.querySelector('button');
-                const card = form.closest('.saved-film');
-                const status = card.querySelector('[data-watch-status]');
                 const errorMessage = form.querySelector('[data-watch-error]');
 
                 if (button.disabled) {
@@ -863,7 +603,7 @@
                     });
 
                     if (!response.ok) {
-                        throw new Error('Update request failed');
+                        throw new Error('Could not update film');
                     }
 
                     const result = await response.json();
@@ -872,32 +612,28 @@
                         throw new Error('Unexpected update response');
                     }
 
-                    status.textContent = 'Watched';
-                    status.dataset.watched = 'true';
-                    status.hidden = false;
-                    watchedCount.textContent = Number(watchedCount.textContent) + 1;
-                    unwatchedCount.textContent = Number(unwatchedCount.textContent) - 1;
+                    const card = form.closest('.saved-film');
+                    const watchedList = document.querySelector('#watched-films');
+
+                    card.querySelector('[data-saved-watch-link]')?.remove();
                     form.remove();
-                    wrapRewatchOptions(card);
+                    watchedList.prepend(card);
 
-                    const watchedFilms = document.querySelector('#watched-films');
-                    const unwatchedFilms = document.querySelector('#unwatched-films');
+                    const unwatchedCount = document.querySelector('#unwatched-count');
+                    const watchedCount = document.querySelector('#watched-count');
 
-                    watchedFilms.prepend(card);
-                    watchedFilms.hidden = false;
-                    document.querySelector('#watched-empty').hidden = true;
+                    unwatchedCount.textContent = Number(unwatchedCount.textContent) - 1;
+                    watchedCount.textContent = Number(watchedCount.textContent) + 1;
 
-                    const hasUnwatchedFilms = unwatchedFilms.childElementCount > 0;
-                    unwatchedFilms.hidden = !hasUnwatchedFilms;
-                    document.querySelector('#unwatched-empty').hidden = hasUnwatchedFilms;
+                    pagePanels.forEach((panel) => {
+                        const emptyMessage = panel.querySelector('[data-list-empty]');
 
-                    if (watchlistPage.dataset.view === 'yet-to-watch') {
-                        const heading = document.querySelector('#unwatched-heading');
-                        heading.tabIndex = -1;
-                        heading.focus();
-                    } else {
-                        status.focus();
-                    }
+                        if (emptyMessage) {
+                            emptyMessage.hidden = panel.querySelector('ul').children.length > 0;
+                        }
+                    });
+
+                    document.querySelector('#yet-to-watch-heading').focus();
                 } catch {
                     errorMessage.textContent = 'Could not confirm the update. Please try again.';
                     button.disabled = false;
@@ -905,6 +641,9 @@
             });
         });
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"></script>
 </body>
 </html>
