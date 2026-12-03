@@ -39,26 +39,18 @@ class WatchlistController extends Controller
         return redirect('/watchlist');
     }
 
-    public function markWatched(Request $request, WatchlistItem $item): RedirectResponse|JsonResponse
-    {
+    public function markWatched(
+        Request $request,
+        WatchlistItem $item,
+    ): RedirectResponse|JsonResponse {
         $item->watched = true;
         $item->save();
 
         if ($request->expectsJson()) {
-            return response()->json(['watched' => $item->watched]);
+            return response()->json([
+                'watched' => $item->watched,
+            ]);
         }
-
-        return redirect('/watchlist');
-    }
-
-    public function matchFilm(Request $request, WatchlistItem $item): RedirectResponse
-    {
-        $validated = $request->validate([
-            'tmdb_id' => ['required', 'integer', 'min:1'],
-        ]);
-
-        $item->tmdb_id = $validated['tmdb_id'];
-        $item->save();
 
         return redirect('/watchlist');
     }
@@ -75,7 +67,9 @@ class WatchlistController extends Controller
             now()->addDay(),
             function () use ($movieId, $token) {
                 try {
-                    $response = Http::withOptions(['force_ip_resolve' => 'v4'])
+                    $response = Http::withOptions([
+                        'force_ip_resolve' => 'v4',
+                    ])
                         ->withToken($token)
                         ->acceptJson()
                         ->timeout(5)
@@ -90,15 +84,22 @@ class WatchlistController extends Controller
 
                 $path = $response->json('poster_path');
 
-                return is_string($path) && preg_match('~^/[\w-]+\.(jpe?g|png|webp)$~iD', $path)
-                    ? $path
-                    : false;
+                if (
+                    is_string($path)
+                    && preg_match('~^/[\w-]+\.(jpe?g|png|webp)$~iD', $path)
+                ) {
+                    return $path;
+                }
+
+                return false;
             },
         );
 
         abort_unless(is_string($posterPath), 404);
 
-        return redirect()->away("https://image.tmdb.org/t/p/w185{$posterPath}");
+        return redirect()->away(
+            "https://image.tmdb.org/t/p/w185{$posterPath}"
+        );
     }
 
     public function destroy(WatchlistItem $item): RedirectResponse
