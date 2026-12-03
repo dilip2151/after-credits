@@ -3,6 +3,7 @@
 use App\Http\Controllers\CinemaSearchController;
 use App\Http\Controllers\MovieDetailsController;
 use App\Http\Controllers\MovieSearchController;
+use App\Http\Controllers\MovieWatchProvidersController;
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,12 +11,10 @@ Route::redirect('/', '/watchlist');
 
 Route::get('/watchlist', [WatchlistController::class, 'index']);
 
-// Allow up to 30 additions per minute.
 Route::post('/watchlist', [WatchlistController::class, 'store'])
     ->middleware('throttle:30,1,watchlist-add')
     ->name('watchlist.store');
 
-// Posters have a higher limit because one page displays several.
 Route::get('/watchlist/{item}/poster', [WatchlistController::class, 'poster'])
     ->whereNumber('item')
     ->middleware('throttle:120,1,movie-posters')
@@ -31,7 +30,6 @@ Route::delete('/watchlist/{item}', [WatchlistController::class, 'destroy'])
     ->middleware('throttle:30,1,watchlist-remove')
     ->name('watchlist.destroy');
 
-// Live search can send several requests while someone types.
 Route::get('/movies/search', [MovieSearchController::class, 'search'])
     ->middleware('throttle:60,1,movie-search')
     ->name('movies.search');
@@ -40,6 +38,11 @@ Route::get('/movies/{movie}/details', [MovieDetailsController::class, 'show'])
     ->whereNumber('movie')
     ->middleware('throttle:30,1,movie-details')
     ->name('movies.details');
+
+Route::get('/movies/{movie}/watch-providers', [MovieWatchProvidersController::class, 'show'])
+    ->whereNumber('movie')
+    ->middleware('throttle:30,1,movie-providers')
+    ->name('movies.watch-providers');
 
 Route::view('/cinemas', 'cinemas')
     ->name('cinemas.index');

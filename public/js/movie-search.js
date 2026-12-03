@@ -18,7 +18,7 @@ let savedListNeedsRefresh = false;
 
 const savedFilmIds = new Set();
 
-// Create the Bootstrap save confirmation.
+// Show a confirmation when a film is saved.
 const saveFeedback = document.createElement('div');
 saveFeedback.className = 'toast-container position-fixed bottom-0 end-0 p-3';
 saveFeedback.setAttribute('role', 'status');
@@ -44,7 +44,7 @@ function showSaveConfirmation(message) {
     }
 }
 
-// Reload saved films when the user opens Yet to watch after adding a film.
+// Refresh the saved list after adding a film.
 function refreshSavedList() {
     if (savedListNeedsRefresh && window.location.hash === '#yet-to-watch') {
         window.location.reload();
@@ -53,7 +53,7 @@ function refreshSavedList() {
 
 window.addEventListener('hashchange', refreshSavedList);
 
-// Build one search result.
+// Build a film search result.
 function createFilmRow(film) {
     const row = document.createElement('li');
     row.className = 'film-row search-film-card';
@@ -133,22 +133,16 @@ function createFilmRow(film) {
 
     info.append(actions, saveError);
 
-    const watchLink = document.createElement('a');
-    watchLink.textContent = 'Where to watch';
-    watchLink.href =
-        `https://www.themoviedb.org/movie/${encodeURIComponent(film.id)}/watch?locale=GB`;
-    watchLink.setAttribute('aria-label', `Where to watch ${film.title} in the UK`);
-
     const options = document.createElement('div');
     options.className = 'search-film-options';
-    options.append(watchLink);
+    options.append(createWatchOptions(film));
 
     row.append(poster, info, options);
 
     return row;
 }
 
-// Save a film through Laravel without leaving the search results.
+// Save a film without leaving the search results.
 async function saveFilm(film, filmLabel, button, errorMessage) {
     if (savingFilm) {
         errorMessage.textContent = 'Another film is being saved. Try again in a moment.';
@@ -205,7 +199,7 @@ async function saveFilm(film, filmLabel, button, errorMessage) {
     }
 }
 
-// Cancel the previous search and clear the displayed results.
+// Cancel the previous search.
 function clearSearch() {
     clearTimeout(searchTimer);
     searchTimer = null;
@@ -219,7 +213,7 @@ function clearSearch() {
     searchStatus.textContent = '';
 }
 
-// Start searching after the user pauses typing.
+// Search after the user pauses typing.
 function scheduleFilmSearch(event) {
     clearSearch();
 
@@ -237,7 +231,7 @@ searchInput.addEventListener('input', scheduleFilmSearch);
 searchInput.addEventListener('compositionstart', clearSearch);
 searchInput.addEventListener('compositionend', scheduleFilmSearch);
 
-// Both the Search button and automatic search use this function.
+// Handle automatic searches and the Search button.
 async function searchFilms(event) {
     event.preventDefault();
     clearSearch();
@@ -303,12 +297,12 @@ async function searchFilms(event) {
 
 searchForm.addEventListener('submit', searchFilms);
 
-// Cancel an unfinished details request when the modal closes.
+// Cancel unfinished details requests when the window closes.
 filmDetailsModal.addEventListener('hide.bs.modal', () => {
     detailsRequest?.abort();
 });
 
-// Open the modal and fetch the film's synopsis from Laravel.
+// Display film details.
 async function showFilmDetails(film, trigger) {
     if (!window.bootstrap?.Modal) {
         searchStatus.textContent =
@@ -392,4 +386,135 @@ async function showFilmDetails(film, trigger) {
                 'Could not load film details. Close this window and try again.';
         }
     }
+}
+
+// Load UK viewing options when this section is opened.
+function createWatchOptions(film) {
+    const panel = document.createElement('details');
+
+    const summary = document.createElement('summary');
+    summary.textContent = 'Where to watch in the UK';
+    summary.setAttribute('aria-label', `Where to watch ${film.title} in the UK`);
+
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+
+    const content = document.createElement('div');
+    panel.append(summary, status, content);
+
+    let loaded = false;
+    let loading = false;
+
+    panel.addEventListener('toggle', async () => {
+        if (!panel.open || loaded || loading) {
+            return;
+        }
+
+        loading = true;
+        status.textContent = 'Loading UK viewing options…';
+        content.replaceChildren();
+
+        try {
+            const url = new URL(
+                `${encodeURIComponent(film.id)}/watch-providers`,
+                searchForm.action,
+            );
+
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json' },
+            });
+
+            if (!response.ok) {
+                throw new Error('Viewing options failed');
+            }
+
+            const data = await response.json();
+
+            const groups = [
+                ['Subscription', data.subscription],
+                ['Rent', data.rent],
+                ['Buy', data.buy],
+            ];
+
+            if (groups.some(([, names]) => !Array.isArray(names))) {
+                throw new Error('Unexpected viewing options');
+            }
+
+            const list = document.createElement('dl');
+
+            for (const [label, names] of groups) {
+                if (names.length === 0) {
+                    continue;
+                }
+
+                const heading = document.createElement('dt');
+                heading.textContent = label;
+
+                const providers = document.createElement('dd');
+                providers.textContent = names.join(', ');
+
+                list.append(heading, providers);
+            }
+
+            content.append(list);
+
+            status.textContent = list.childElementCount === 0
+                ? 'No UK subscription, rental or purchase options are listed for this film.'
+                : 'UK availability can change. Check the provider before paying.';
+
+            if (typeof data.link === 'string') {
+                const linkUrl = new URL(data.link);
+
+                if (
+                    linkUrl.protocol === 'https:' &&
+                    ['www.themoviedb.org', 'themoviedb.org'].includes(linkUrl.hostname)
+                ) {
+                    const listings = document.createElement('a');
+                    listings.href = linkUrl.href;
+                    listings.textContent = 'View provider links on TMDB';
+                    content.append(listings);
+                }
+            }
+
+            const credit = document.createElement('p');
+            const justWatch = document.createElement('a');
+            justWatch.href = 'https://www.justwatch.com/uk';
+            justWatch.textContent = 'JustWatch';
+
+            credit.append('Availability data supplied by ', justWatch, ' via TMDB.');
+            content.append(credit);
+
+            loaded = true;
+        } catch {
+            content.replaceChildren();
+            status.textContent =
+                'Could not load viewing options. Close this section and reopen it to try again.';
+        } finally {
+            loading = false;
+        }
+    });
+
+    return panel;
+}
+
+// Add viewing options to films already saved in Yet to watch.
+for (const container of document.querySelectorAll('[data-saved-watch-link]')) {
+    const link = container.querySelector('a');
+
+    if (!link) {
+        continue;
+    }
+
+    const match = new URL(link.href).pathname.match(/^\/movie\/(\d+)\/watch\/?$/);
+
+    if (!match) {
+        continue;
+    }
+
+    const title = container.closest('.saved-film')?.querySelector('h3, h4');
+
+    container.replaceChildren(createWatchOptions({
+        id: match[1],
+        title: title?.textContent.trim() || 'this film',
+    }));
 }
