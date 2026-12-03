@@ -332,6 +332,15 @@
                 grid-template-columns: minmax(0, 1fr);
             }
         }
+        .shared-demo-notice {
+            margin-bottom: 1rem;
+            padding: 0.8rem 1rem;
+            border: 1px solid #cdbace;
+            border-radius: 0.65rem;
+            background: #eee5f3;
+            color: #44334a;
+            overflow-wrap: anywhere;
+        }
     </style>
 
     <script src="{{ asset('js/movie-search.js') }}" defer></script>
@@ -388,6 +397,11 @@
                 </div>
             </aside>
         </section>
+
+        <aside class="shared-demo-notice" aria-label="Shared watchlist information">
+            <strong>Shared demo watchlist.</strong>
+            Films added or removed here are visible to everyone using this site.
+        </aside>
 
         <nav class="page-navigation" aria-label="Watchlist navigation">
             <a href="#find-a-film" data-view-link="find-a-film">Find a film</a>
