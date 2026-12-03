@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CinemaSearchController;
 use App\Http\Controllers\MovieDetailsController;
 use App\Http\Controllers\MovieSearchController;
@@ -9,27 +10,50 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/watchlist');
 
-Route::get('/watchlist', [WatchlistController::class, 'index']);
+// Account pages are available when signed out.
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
 
-Route::post('/watchlist', [WatchlistController::class, 'store'])
-    ->middleware('throttle:30,1,watchlist-add')
-    ->name('watchlist.store');
+    Route::post('/register', [AuthController::class, 'register'])
+        ->middleware('throttle:5,1,register');
 
-Route::get('/watchlist/{item}/poster', [WatchlistController::class, 'poster'])
-    ->whereNumber('item')
-    ->middleware('throttle:120,1,movie-posters')
-    ->name('watchlist.poster');
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
 
-Route::patch('/watchlist/{item}/watched', [WatchlistController::class, 'markWatched'])
-    ->whereNumber('item')
-    ->middleware('throttle:30,1,watchlist-watched')
-    ->name('watchlist.mark-watched');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:5,1,login');
+});
 
-Route::delete('/watchlist/{item}', [WatchlistController::class, 'destroy'])
-    ->whereNumber('item')
-    ->middleware('throttle:30,1,watchlist-remove')
-    ->name('watchlist.destroy');
+// Personal watchlists require a signed-in account.
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
+    Route::get('/watchlist', [WatchlistController::class, 'index'])
+        ->name('watchlist.index');
+
+    Route::post('/watchlist', [WatchlistController::class, 'store'])
+        ->middleware('throttle:30,1,watchlist-add')
+        ->name('watchlist.store');
+
+    Route::get('/watchlist/{item}/poster', [WatchlistController::class, 'poster'])
+        ->whereNumber('item')
+        ->middleware('throttle:120,1,movie-posters')
+        ->name('watchlist.poster');
+
+    Route::patch('/watchlist/{item}/watched', [WatchlistController::class, 'markWatched'])
+        ->whereNumber('item')
+        ->middleware('throttle:30,1,watchlist-watched')
+        ->name('watchlist.mark-watched');
+
+    Route::delete('/watchlist/{item}', [WatchlistController::class, 'destroy'])
+        ->whereNumber('item')
+        ->middleware('throttle:30,1,watchlist-remove')
+        ->name('watchlist.destroy');
+});
+
+// Film information and cinema searches.
 Route::get('/movies/search', [MovieSearchController::class, 'search'])
     ->middleware('throttle:60,1,movie-search')
     ->name('movies.search');

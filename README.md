@@ -1,13 +1,15 @@
 # After Credits
 
-After Credits is a movie watchlist website developed for 6CS056 Advanced Full Stack Development.
+After Credits is a personal movie watchlist website developed for 6CS056 Advanced Full Stack Development.
 
-Users can search for films, read synopses, view UK streaming and rental options, save films, mark them as watched, and remove them. A separate Cinema Finder uses browser geolocation to find selected nearby Birmingham cinemas.
+Users can register, log in, search for films, read synopses, view UK viewing options, and manage their own watchlists. A separate Cinema Finder uses browser geolocation to find selected nearby Birmingham cinemas.
 
-This is a shared demonstration website. Everyone using the same installation can view and change the same watchlist.
+Each account has its own saved films. Users cannot view another account's watchlist or update, remove, or access saved-film poster routes belonging to another account.
 
 ## Features
 
+- Account registration, login and logout.
+- Personal watchlists linked to the signed-in user.
 - Live movie search starting from one character.
 - Film posters and release years.
 - Film details displayed in a Bootstrap modal.
@@ -15,23 +17,25 @@ This is a shared demonstration website. Everyone using the same installation can
 - Separate Yet to watch and Watched views.
 - Marking films as watched without reloading the page.
 - Confirmation before removing a film.
-- Expandable UK viewing options in search results and saved unwatched films.
-- Subscription, rental, and purchase providers supplied through TMDB.
+- Expandable UK subscription, rental and purchase options.
+- Viewing options in search results and saved unwatched films.
 - Supplementary links to provider listings on TMDB.
 - Cinema Finder with geolocation and a Birmingham city centre fallback.
-- Cinema map links.
-- Responsive desktop and mobile layouts.
-- Request limits on API requests and watchlist changes.
+- OpenStreetMap links showing cinema locations.
+- Responsive layouts and visible keyboard focus.
+- Request limits on login, registration, API requests and watchlist changes.
 
 ## Technologies
 
 - Laravel 13 and PHP
 - MySQL or MariaDB
+- Laravel session authentication
 - Blade templates
 - JavaScript and the Fetch API
 - Bootstrap 5.3
 - TMDB REST API
 - Browser Geolocation API
+- PHPUnit
 - Git and GitHub
 
 The application follows Laravel's Model–View–Controller structure.
@@ -44,31 +48,27 @@ The application follows Laravel's Model–View–Controller structure.
 - PHP's MySQL PDO extension
 - PHP's SQLite extensions for automated tests
 - A TMDB API Read Access Token
-- Internet access for TMDB requests, posters, and Bootstrap CDN assets
+- Internet access for TMDB requests, posters and Bootstrap CDN assets
 
-The application serves its CSS and JavaScript from public/. An npm build is not required.
+CSS and JavaScript are served from public/. An npm build is not required.
 
 ## Local installation on Windows
 
 ### 1. Get the source code
 
-Clone the repository:
-
 ```powershell
 git clone https://github.com/dilip2151/after-credits.git
 ```
-
-Open the project folder:
 
 ```powershell
 cd after-credits
 ```
 
-The repository is private, so the reviewing GitHub account must have access.
+If the repository is private, the reviewing account must have access.
 
-If using the supplied project ZIP, extract it and open a terminal inside the folder containing artisan and composer.json.
+Alternatively, extract the supplied project ZIP and open a terminal in the folder containing artisan and composer.json.
 
-### 2. Install PHP dependencies
+### 2. Install dependencies
 
 ```powershell
 composer install
@@ -81,8 +81,6 @@ For a fresh installation:
 ```powershell
 Copy-Item .env.example .env
 ```
-
-Generate an application key:
 
 ```powershell
 php artisan key:generate
@@ -116,9 +114,9 @@ CACHE_STORE=database
 QUEUE_CONNECTION=database
 ```
 
-Keep the APP_KEY generated in the previous step.
+Keep the generated APP_KEY.
 
-Port 3307 was used during development. Change the database port, username, and password to match your installation.
+Port 3307 was used during development. Adjust the database port, username and password for your installation.
 
 ### 5. Configure TMDB
 
@@ -128,11 +126,11 @@ Add your own API Read Access Token to .env:
 TMDB_READ_TOKEN=your_tmdb_read_access_token
 ```
 
-config/services.php reads this value. Laravel uses it to contact TMDB from the server.
+config/services.php reads this value. Laravel calls TMDB from the server.
 
-Movie search, film details, viewing options, and saved-film poster lookups require a valid token.
+Search, film details, viewing options and saved-film poster lookups require a valid token.
 
-Keep .env and real API credentials outside version control. The committed .env.example contains an empty token placeholder.
+Keep .env and real credentials outside version control. The committed .env.example contains an empty token placeholder.
 
 ### 6. Create the database tables
 
@@ -146,6 +144,12 @@ php artisan config:clear
 php artisan migrate
 ```
 
+This creates the account, session and watchlist tables, including the user_id ownership column.
+
+For an existing installation, run the pending migrations without resetting the database. Do not use migrate:fresh on a database whose records you want to keep.
+
+Films from the earlier shared version have a null user_id. They remain stored but are not assigned to any account and do not appear in personal watchlists.
+
 ### 7. Start the website
 
 ```powershell
@@ -154,112 +158,148 @@ php artisan serve --host=127.0.0.1 --port=8001
 
 Keep this terminal running.
 
-Open the watchlist in a browser:
+Open:
+
+http://127.0.0.1:8001/register
+
+Create an account using your own email address and a password of 12–72 characters. Registration signs you in automatically.
+
+Existing users can log in at:
+
+http://127.0.0.1:8001/login
+
+The personal watchlist is available at:
 
 http://127.0.0.1:8001/watchlist
 
-The Cinema Finder is available at:
+Cinema Finder is available at:
 
 http://127.0.0.1:8001/cinemas
 
-After restarting your computer, start MySQL and run the serve command again.
+After restarting the computer, start MySQL and run the serve command again.
 
-Port numbers identify running servers. The project folder used to start the server determines which project copy is displayed.
+Enter website addresses in the browser address bar, not the terminal.
 
-## How the main actions work
+## How the application works
+
+### Registration, login and logout
+
+AuthController validates registration details, creates a user with a hashed password, and signs the user in.
+
+Login checks credentials through Laravel's authentication system. Successful registration and login regenerate the session ID.
+
+Logout uses a POST form with a CSRF token. It signs the user out, invalidates the session and regenerates the CSRF token.
+
+Login and registration have request limits. Account recovery and email verification are not implemented.
+
+### Personal watchlists
+
+The watchlist routes require authentication.
+
+WatchlistController retrieves only records whose user_id matches the signed-in account.
+
+When saving a film, the controller assigns the user ID from the authenticated session. A user ID submitted by the browser is not accepted as ownership.
+
+Before marking, removing or retrieving a saved poster, the controller checks ownership. Requests for another user's saved item return 404.
+
+New accounts start with an empty watchlist.
 
 ### Search
 
 JavaScript waits 400 milliseconds after typing stops, then sends the query to Laravel using fetch.
 
-The controller validates the query, requests matching films from TMDB, and returns JSON. JavaScript builds the result cards.
+The controller validates the query, requests matching films from TMDB and returns JSON. JavaScript builds the result cards.
 
 Changing the query cancels the previous browser search request to prevent older results replacing newer results.
 
 ### Add to watchlist
 
-JavaScript sends the film title, TMDB ID, and Laravel CSRF token to the store route.
+JavaScript sends the film title, TMDB ID and CSRF token to Laravel.
 
-The controller validates the data, saves a WatchlistItem record, and returns JSON with the updated unwatched count.
+The controller validates the data, saves the film for the signed-in account and returns the updated personal unwatched count.
 
 The page updates the count and displays confirmation. Opening Yet to watch refreshes the saved list to include newly added films.
 
 ### Film details
 
-The Film details button opens a Bootstrap modal and requests the selected movie's details through Laravel.
+The Film details button opens a Bootstrap modal and fetches the selected movie's details through Laravel.
 
-The modal displays the poster, release year, and synopsis.
+The modal displays its poster, release year and synopsis.
 
 ### Mark as watched
 
 JavaScript submits the PATCH form using fetch.
 
-The controller saves watched=true. After confirmation, JavaScript moves the film into the Watched list and updates the totals.
+The controller checks ownership and saves watched=true. JavaScript moves the card to Watched and updates the counters.
 
 ### Remove
 
 The browser asks for confirmation before submitting the DELETE form.
 
-The controller deletes the selected database record and redirects to the watchlist.
+The controller checks ownership, deletes the record and redirects to the watchlist.
 
 ### Where to watch
 
-Opening Where to watch in the UK sends a fetch request to Laravel.
+Opening Where to watch in the UK fetches viewing options through Laravel.
 
-MovieWatchProvidersController requests the film's viewing options from TMDB and selects the GB region.
+MovieWatchProvidersController requests TMDB data for the GB region. JavaScript displays available providers under Subscription, Rent and Buy.
 
-JavaScript displays available provider names under:
+Empty categories are omitted. If no options are returned, the panel explains that no UK options are listed.
 
-- Subscription
-- Rent
-- Buy
+Successfully loaded options are reused while the panel remains on the page.
 
-Empty categories are omitted. If no providers are returned, the panel explains that no UK options are listed.
+Availability is supplied by JustWatch through TMDB. Panels include attribution and a supplementary TMDB listings link.
 
-The feature is available in search results and saved unwatched films. Successfully loaded options are reused while that panel remains on the page.
-
-Availability data is supplied by JustWatch through TMDB. Each loaded panel includes attribution.
-
-The supplementary TMDB link lets users inspect provider listings. The application does not play films or guarantee availability, prices, or access through a particular subscription.
+The website does not play films or guarantee provider availability, prices or subscription access.
 
 ### Cinema Finder
 
-Clicking Use my location asks the browser for location permission.
+Use my location requests browser permission.
 
-Approximate coordinates are sent to Laravel. The controller calculates distances from selected Birmingham cinemas in its local directory and returns venues within 10 km.
+Approximate coordinates are sent to Laravel, which calculates distances from selected Birmingham venues in its local directory and returns those within 10 km.
 
-Users can search from Birmingham city centre if location access is denied or unavailable.
+If location access is denied or unavailable, users can search from Birmingham city centre.
 
-Distances are measured in a straight line. This is a selected local directory, not a nationwide cinema or screening-time service.
+Distances are measured in a straight line. Map links show cinema locations on OpenStreetMap.
 
-## Important files
+This feature does not provide route planning, screening times or a complete nationwide cinema directory.
+
+## Architecture and important files
 
 | File or folder | Purpose |
 |---|---|
-| routes/web.php | Maps URLs to controllers and applies request limits |
-| app/Models/WatchlistItem.php | Represents saved films in the database |
-| app/Http/Controllers/WatchlistController.php | Loads, saves, updates, removes, and retrieves posters for saved films |
-| app/Http/Controllers/MovieSearchController.php | Requests film search results from TMDB |
-| app/Http/Controllers/MovieDetailsController.php | Requests film details from TMDB |
-| app/Http/Controllers/MovieWatchProvidersController.php | Requests UK viewing options from TMDB |
-| app/Http/Controllers/CinemaSearchController.php | Finds directory cinemas within the search radius |
-| config/services.php | Reads the TMDB token from the environment |
-| resources/views/watchlist/index.blade.php | Watchlist interface and saved-film actions |
+| routes/web.php | Routes, authentication middleware and request limits |
+| bootstrap/app.php | Middleware configuration and authentication redirects |
+| app/Models/User.php | Account model and password hashing cast |
+| app/Models/WatchlistItem.php | Saved-film model and user relationship |
+| app/Http/Controllers/AuthController.php | Registration, login and logout |
+| app/Http/Controllers/WatchlistController.php | Personal watchlist CRUD, counters and ownership checks |
+| app/Http/Controllers/MovieSearchController.php | TMDB search requests |
+| app/Http/Controllers/MovieDetailsController.php | TMDB film details |
+| app/Http/Controllers/MovieWatchProvidersController.php | UK viewing options |
+| app/Http/Controllers/CinemaSearchController.php | Nearby cinema directory search |
+| config/services.php | Reads the TMDB token |
+| resources/views/auth | Login, registration and shared account layout |
+| resources/views/watchlist/index.blade.php | Personal watchlist interface |
 | resources/views/cinemas.blade.php | Cinema Finder interface |
-| resources/views/credits.blade.php | Credits and TMDB attribution |
-| public/js/movie-search.js | Live search, result cards, AJAX saving, film details, and viewing options |
+| resources/views/credits.blade.php | Attribution |
+| public/js/movie-search.js | AJAX search, saving, details and viewing options |
 | public/css/style.css | Shared styling |
-| database/migrations | Database schema changes |
-| tests | Automated tests |
+| database/migrations | Database schema and ownership column |
+| tests/Feature | Authentication, ownership and watchlist tests |
 
-## Automated tests
+## Automated testing
 
-Before running tests, confirm phpunit.xml includes:
+The tests use a separate in-memory SQLite database.
+
+Confirm phpunit.xml contains:
 
 ```xml
 <env name="DB_CONNECTION" value="sqlite"/>
 <env name="DB_DATABASE" value=":memory:"/>
 ```
+
+Database-changing feature tests also check that the connection is SQLite and the database is :memory: before refreshing it.
 
 Run:
 
@@ -267,130 +307,168 @@ Run:
 php artisan test
 ```
 
-The current suite contains four tests covering:
+Latest reported result:
 
-- The default unit-test example.
-- The homepage redirect to the watchlist.
-- Saving the watched status.
-- Removing a film from the database.
+**21 tests passed, 109 assertions.**
 
-The latest reported result was four passed tests with eleven assertions.
+The suite covers:
 
-These tests do not cover external API responses or every browser interaction.
+- Registration and hashed password storage.
+- Duplicate email rejection.
+- Password confirmation.
+- Successful and unsuccessful login.
+- Login request limits.
+- Logout and protected-page redirects.
+- Redirecting signed-in users away from login.
+- Personal watchlist isolation.
+- Hiding older unowned films.
+- Assigning ownership from the authenticated session.
+- Personal unwatched counts.
+- Guest restrictions on saving, updating and removing films.
+- Owner permissions for marking and removing films.
+- Blocking another user from modifying, deleting or accessing saved poster routes.
+- The homepage redirect and default unit-test example.
+
+External API responses, all browser interactions and all possible security scenarios are not covered by this suite.
 
 ## Manual testing
 
-Check the following before demonstrating:
+Before demonstrating:
 
-1. Type one character and confirm results appear automatically.
-2. Change or clear the query and check the results update.
-3. Open Film details and close the modal using its close button and Escape.
-4. Expand Where to watch in the UK in a search result.
-5. Check provider categories or the no-options message.
-6. Check the TMDB listings link and JustWatch attribution.
-7. Add a film and confirm search results remain visible.
-8. Open Yet to watch and confirm the saved film appears.
-9. Expand its viewing options.
-10. Mark a film as watched and refresh to confirm persistence.
-11. Cancel a removal, then confirm a removal.
-12. Allow location access in Cinema Finder.
-13. Deny location access and use the Birmingham fallback.
-14. Open a cinema's map link.
-15. Repeat the main flow at 375 px and check for horizontal scrolling.
+1. Register an account and confirm the personal watchlist opens.
+2. Search with one character and confirm automatic results.
+3. Change and clear the search.
+4. Open Film details and close it using the close button and Escape.
+5. Expand viewing options and check provider names or the empty message.
+6. Add a film and confirm the count updates.
+7. Open Yet to watch and expand its viewing options.
+8. Mark a film watched and refresh to check persistence.
+9. Cancel a removal, then confirm removal.
+10. Log out and confirm the watchlist requires login.
+11. Register a second account and confirm the first account's films are absent.
+12. Log back into the first account and confirm its films remain.
+13. Allow location access in Cinema Finder.
+14. Block location access and check the Birmingham fallback.
+15. Open a cinema's map link.
+16. Check all pages, including account forms, at 320 px and 375 px.
+17. Check keyboard navigation, focus indicators and modal focus return.
 
-Geolocation requires permission and a supported secure context. Localhost can be used for development.
+Two-account separation has been manually confirmed in the browser.
 
-Viewing options have been manually confirmed in both search results and saved unwatched films.
+The watchlist, Cinema Finder and Credits layouts were checked using browser device emulation. This is not a substitute for testing on a physical phone.
 
-## Security measures and scope
+Geolocation requires permission and a supported secure context. Localhost is supported for development.
 
-- Laravel validates incoming film and coordinate values.
+## Security measures and limitations
+
+- Passwords are hashed rather than stored as readable text.
+- Authentication uses Laravel sessions.
+- Session IDs regenerate after registration and login.
+- Logout invalidates the session and regenerates the CSRF token.
+- Personal watchlist routes require authentication.
+- Ownership checks protect saved-film operations.
+- Ownership is assigned on the server.
+- Laravel validates incoming data.
 - Mutation forms include CSRF tokens.
-- Blade escapes displayed film titles.
-- JavaScript uses textContent to display API text.
-- TMDB credentials remain on the server.
-- The supplementary viewing link is restricted to HTTPS TMDB URLs.
-- Routes apply request limits.
-- The interface requests confirmation before removing a film.
-- The watchlist is deliberately shared, with no login or private ownership.
+- Blade escapes displayed user and film names.
+- JavaScript uses textContent for API text.
+- TMDB credentials stay on the server.
+- Supplementary viewing links are restricted to HTTPS TMDB URLs.
+- Request limits apply to authentication and selected application routes.
 
-Request limits reduce repeated requests. They do not provide individual ownership or prevent all misuse of a shared list.
+This coursework implementation does not include password recovery, email verification, two-factor authentication or an administrator interface.
 
-For public deployment, set APP_DEBUG=false and verify HTTPS form and asset URLs. Production requires its own database and environment variables.
+For public deployment, configure HTTPS, secure cookies, appropriate trusted proxies and production environment settings, including APP_DEBUG=false. The local development setup is not a complete production deployment configuration.
 
 ## Troubleshooting
 
-### The browser cannot connect
+### Browser cannot connect
 
-Confirm the development server is running and leave its terminal open.
+Start MySQL and confirm the Laravel server is running.
 
-Use the exact address printed by the server. Enter it in the browser address bar, not the terminal.
+Leave its terminal open and use the address printed by the server.
 
 ### Database connection error
 
-Check MySQL is running and that the database name, port, username, and password match .env.
+Check the database name, port and credentials in .env.
 
-After changing .env, run:
+The main development database is movie_watchlist. A separate installation check previously used after_credits_submission_check.
+
+After changing configuration:
 
 ```powershell
 php artisan config:clear
 ```
 
+Restart the development server if necessary.
+
 ### Invalid environment file
 
-Each setting must be on its own line.
-
-Values containing spaces must be quoted:
+Put each setting on its own line. Quote values containing spaces:
 
 ```dotenv
 APP_NAME="After Credits"
 ```
 
-Avoid duplicate settings and do not paste Markdown formatting into .env.
+Avoid duplicate entries and Markdown formatting in .env.
 
-### Search, details, or viewing options unavailable
+### Account pages display Blade instructions
 
-Check the internet connection and TMDB_READ_TOKEN.
+Check that the files are named exactly:
 
-Inspect the browser developer tools and storage/logs/laravel.log locally for the failure. Do not publish logs containing credentials.
+- layout.blade.php
+- login.blade.php
+- register.blade.php
 
-### No viewing options listed
-
-The film may have no UK providers listed in the returned data. This does not establish availability in other countries.
-
-Try another film to check whether the feature is responding.
-
-### Updates are not visible
-
-Save the edited file and press Ctrl+F5 in the browser.
-
-If a Blade template appears stale:
+Then run:
 
 ```powershell
 php artisan view:clear
 ```
 
-### Too many requests
+### Previous films are missing after adding accounts
 
-An HTTP 429 response means a route's request limit has been reached.
+Older shared records have no user_id and are intentionally excluded from personal lists.
 
-Wait for the rate-limit window to reset before retrying.
+Add films while signed in to save them to that account.
 
-### Port 8001 is occupied
+### Search, details or viewing options unavailable
 
-Check whether the intended project server is already running before starting another server.
+Check internet access and TMDB_READ_TOKEN.
 
-The main development project uses port 8001. A separate installation check previously used port 8002.
+Inspect local browser developer tools and storage/logs/laravel.log. Do not publish credentials or sensitive logs.
+
+### No viewing options listed
+
+The returned data may contain no UK providers for that film. Try another film to check the feature.
+
+### HTTP 419
+
+The form session or CSRF token may have expired. Refresh the page, sign in if needed and retry.
+
+### HTTP 429
+
+A request limit has been reached. Wait for the limit window to reset.
+
+### Changes are not visible
+
+Save the file and press Ctrl+F5.
+
+For stale templates:
+
+```powershell
+php artisan view:clear
+```
 
 ## Attribution
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-The approved TMDB logo and attribution notice appear on the Credits page.
+The approved TMDB logo and notice appear on the Credits page.
 
-Viewing availability data is supplied by JustWatch through TMDB. Viewing panels include a JustWatch attribution link.
+Viewing availability is supplied by JustWatch through TMDB.
 
-Cinema locations are credited to OpenStreetMap contributors. Cinema map links open OpenStreetMap.
+Cinema locations are credited to OpenStreetMap contributors, and map links open OpenStreetMap.
 
 ## Repository
 

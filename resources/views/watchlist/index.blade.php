@@ -13,22 +13,9 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
     <style>
-        body.watchlist-site {
-            margin: 0;
-            background: #f7f3ed;
-            color: #382f3a;
-            font-family: system-ui, sans-serif;
-            line-height: 1.55;
-        }
-
-        .watchlist-site .page-container {
+        .page-container {
             width: min(70rem, calc(100% - 2rem));
             margin-inline: auto;
-        }
-
-        .watchlist-site .page-header {
-            background: #392d3b;
-            color: #fff;
         }
 
         .page-header nav {
@@ -36,15 +23,12 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
-            padding-block: 0.75rem;
         }
 
         .page-header a {
             display: inline-flex;
             align-items: center;
             min-height: 44px;
-            color: #fff;
             font-weight: 650;
         }
 
@@ -52,19 +36,49 @@
             text-decoration: none;
         }
 
+        .account-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .account-controls form {
+            margin: 0;
+        }
+
+        .account-name {
+            max-width: 18rem;
+            color: #ffffff;
+            font-size: 0.9rem;
+            overflow-wrap: anywhere;
+        }
+
+        body.watchlist-site .account-controls button {
+            min-height: 44px;
+            padding: 0.5rem 1rem;
+            border: 1px solid #b5a2b8;
+            background: transparent;
+            color: #ffffff;
+        }
+
+        body.watchlist-site .account-controls button:hover {
+            background: #554059;
+        }
+
+        body.watchlist-site .account-controls button:focus-visible {
+            outline-color: #ffdf80;
+        }
+
         .watchlist-banner {
             position: relative;
             isolation: isolate;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
             align-items: center;
-            gap: 2rem;
             overflow: hidden;
-            margin-block: 1.5rem;
-            padding: clamp(1.25rem, 4vw, 3rem);
             border-radius: 1.25rem;
-            background: linear-gradient(120deg, #342633, #604858);
-            color: #fff;
+            color: #ffffff;
         }
 
         .watchlist-banner h1 {
@@ -79,7 +93,7 @@
             color: #f3dce9;
         }
 
-        .watchlist-banner .banner-intro {
+        .banner-intro {
             max-width: 34ch;
             margin: 0.75rem 0 0;
             color: #faedf5;
@@ -92,13 +106,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0.22;
             pointer-events: none;
         }
 
         .banner-posters img {
             width: clamp(4rem, 12vw, 9rem);
             min-width: 0;
+            height: auto;
             aspect-ratio: 2 / 3;
             object-fit: cover;
             border-radius: 0.6rem;
@@ -114,143 +128,63 @@
         }
 
         .watchlist-totals {
-            padding: 1rem;
-            border: 1px solid #aa8fa7;
+            border: 1px solid;
             border-radius: 1rem;
-            background: #49364a;
         }
 
         .watchlist-totals h2 {
             margin: 0 0 0.75rem;
-            color: #fff;
-            font-size: 1rem;
+            color: #ffffff;
         }
 
         .count-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.5rem;
         }
 
         .count-grid a {
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
-            padding: 0.75rem;
             border-radius: 0.6rem;
-            background: #e7efdf;
-            color: #304332;
-            text-decoration: none;
-        }
-
-        .count-grid a:last-child {
-            background: #eee5f3;
-            color: #44334a;
         }
 
         .count-grid strong {
-            font-size: 2rem;
             line-height: 1.1;
         }
 
         .page-navigation {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.65rem;
-            margin-bottom: 1rem;
         }
 
         .page-navigation a {
             display: grid;
             place-items: center;
-            min-height: 44px;
-            padding: 0.65rem;
-            border: 1px solid #ddd2da;
+            border: 1px solid;
             border-radius: 0.65rem;
-            background: #fff;
-            color: #44334a;
             font-weight: 650;
             text-align: center;
         }
 
-        .watchlist-site [aria-current="page"] {
-            outline: 2px solid #765181;
-            outline-offset: 2px;
-        }
-
         .content-panel {
             margin-bottom: 1.5rem;
-            padding: clamp(1rem, 3vw, 1.75rem);
-            border: 1px solid #ddd2da;
+            border: 1px solid;
             border-radius: 1rem;
-            background: #fff;
-        }
-
-        .content-panel > h2 {
-            margin: 0 0 1rem;
-            font-size: 1.5rem;
+            background: #ffffff;
         }
 
         .search-controls {
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto;
-            gap: 0.65rem;
-            margin-top: 0.4rem;
         }
 
-        .watchlist-site input {
-            box-sizing: border-box;
-            min-width: 0;
-            width: 100%;
-            min-height: 44px;
-        }
-
-        .watchlist-site button {
-            min-height: 44px;
-            max-width: 100%;
-            border-radius: 0.65rem;
-            white-space: normal;
-        }
-
-        .watchlist-site button:not(.secondary):not(.btn-close) {
-            background: #5b405d;
-            color: #fff;
-        }
-
-        .watchlist-site .secondary {
-            border-color: #cdbace;
-            background: #f1e8f2;
-            color: #44334a;
-        }
-
-        .watchlist-site .film-list {
+        .saved-film {
             display: grid;
-            gap: 0.75rem;
-            margin: 1rem 0 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .watchlist-site .film-row {
-            min-width: 0;
-            padding: 1rem;
-            border: 1px solid #ddd2da;
-            border-radius: 0.85rem;
-            background: #faf7f2;
-            overflow-wrap: anywhere;
-        }
-
-        .watchlist-site .saved-film {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: start;
-            gap: 0.85rem;
         }
 
         .saved-film .film-details {
             display: flex;
             align-items: center;
-            gap: 0.85rem;
             min-width: 0;
         }
 
@@ -262,12 +196,9 @@
         .saved-film-poster {
             display: grid;
             place-items: center;
-            flex: 0 0 3.5rem;
-            width: 3.5rem;
             aspect-ratio: 2 / 3;
             overflow: hidden;
             border-radius: 0.5rem;
-            background: #eee5f3;
             font-size: 0.7rem;
             text-align: center;
         }
@@ -282,7 +213,6 @@
         .film-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
         }
 
         .film-actions form {
@@ -293,17 +223,9 @@
             grid-column: 1 / -1;
         }
 
-        .watchlist-site a {
-            overflow-wrap: anywhere;
-        }
-
-        .watchlist-site :focus-visible {
-            outline: 3px solid #765181;
-            outline-offset: 3px;
-        }
-
-        .watchlist-site [hidden] {
-            display: none !important;
+        .shared-demo-notice {
+            border: 1px solid;
+            border-radius: 0.65rem;
         }
 
         .watchlist-site .error:empty,
@@ -311,35 +233,16 @@
             display: none;
         }
 
-        #film-details-modal .modal-content {
-            background: #f7f3ed;
-            color: #382f3a;
-        }
-
-        @media (max-width: 44rem) {
-            .watchlist-banner {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 1.25rem;
+        @media (max-width: 36rem) {
+            .account-controls {
+                width: 100%;
+                justify-content: space-between;
             }
 
-            .watchlist-site .saved-film {
-                grid-template-columns: minmax(0, 1fr);
+            .account-name {
+                flex-basis: 100%;
+                max-width: none;
             }
-        }
-
-        @media (max-width: 24rem) {
-            .search-controls {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-        .shared-demo-notice {
-            margin-bottom: 1rem;
-            padding: 0.8rem 1rem;
-            border: 1px solid #cdbace;
-            border-radius: 0.65rem;
-            background: #eee5f3;
-            color: #44334a;
-            overflow-wrap: anywhere;
         }
     </style>
 
@@ -355,10 +258,22 @@
 
     <header class="page-header">
         <nav class="page-container" aria-label="Main navigation">
-            <a class="page-brand" href="{{ url('/watchlist') }}">
+            <a class="page-brand" href="{{ route('watchlist.index') }}">
                 ▶ After Credits
             </a>
-            <a href="{{ route('credits.index') }}">Credits</a>
+
+            <div class="account-controls">
+                <span class="account-name">
+                    Signed in as {{ auth()->user()->name }}
+                </span>
+
+                <a href="{{ route('credits.index') }}">Credits</a>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit">Log out</button>
+                </form>
+            </div>
         </nav>
     </header>
 
@@ -366,6 +281,7 @@
         <section class="watchlist-banner" aria-labelledby="page-title">
             <div>
                 <h1 id="page-title">My <em>watchlist</em></h1>
+
                 <p class="banner-intro">
                     Keep track of the films you want to see and the ones you’ve watched.
                 </p>
@@ -387,20 +303,24 @@
                 <div class="count-grid">
                     <a href="#yet-to-watch" data-view-link="yet-to-watch">
                         <span>Yet to watch</span>
-                        <strong id="unwatched-count">{{ $unwatchedItems->count() }}</strong>
+                        <strong id="unwatched-count">
+                            {{ $unwatchedItems->count() }}
+                        </strong>
                     </a>
 
                     <a href="#watched" data-view-link="watched">
                         <span>Watched</span>
-                        <strong id="watched-count">{{ $watchedItems->count() }}</strong>
+                        <strong id="watched-count">
+                            {{ $watchedItems->count() }}
+                        </strong>
                     </a>
                 </div>
             </aside>
         </section>
 
-        <aside class="shared-demo-notice" aria-label="Shared watchlist information">
-            <strong>Shared demo watchlist.</strong>
-            Films added or removed here are visible to everyone using this site.
+        <aside class="shared-demo-notice" aria-label="Personal watchlist information">
+            <strong>Your personal watchlist.</strong>
+            Films saved here belong to your account.
         </aside>
 
         <nav class="page-navigation" aria-label="Watchlist navigation">
@@ -426,6 +346,7 @@
                            maxlength="100"
                            autocomplete="off"
                            required>
+
                     <button type="submit">Search</button>
                 </div>
             </form>
@@ -497,7 +418,9 @@
                                             Mark as watched
                                         </button>
 
-                                        <p class="error" role="alert" data-watch-error></p>
+                                        <p class="error"
+                                           role="alert"
+                                           data-watch-error></p>
                                     </form>
                                 @endunless
 
@@ -539,7 +462,10 @@
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="film-details-title">Film details</h2>
+                    <h2 class="modal-title fs-5" id="film-details-title">
+                        Film details
+                    </h2>
+
                     <button type="button"
                             class="btn-close"
                             data-bs-dismiss="modal"
@@ -548,6 +474,7 @@
 
                 <div class="modal-body">
                     <p id="film-details-status" role="status"></p>
+
                     <div id="film-details-content"
                          class="d-flex flex-wrap align-items-start gap-3"></div>
                 </div>
@@ -636,20 +563,26 @@
                     const unwatchedCount = document.querySelector('#unwatched-count');
                     const watchedCount = document.querySelector('#watched-count');
 
-                    unwatchedCount.textContent = Number(unwatchedCount.textContent) - 1;
-                    watchedCount.textContent = Number(watchedCount.textContent) + 1;
+                    unwatchedCount.textContent =
+                        Number(unwatchedCount.textContent) - 1;
+
+                    watchedCount.textContent =
+                        Number(watchedCount.textContent) + 1;
 
                     pagePanels.forEach((panel) => {
                         const emptyMessage = panel.querySelector('[data-list-empty]');
 
                         if (emptyMessage) {
-                            emptyMessage.hidden = panel.querySelector('ul').children.length > 0;
+                            emptyMessage.hidden =
+                                panel.querySelector('ul').children.length > 0;
                         }
                     });
 
                     document.querySelector('#yet-to-watch-heading').focus();
                 } catch {
-                    errorMessage.textContent = 'Could not confirm the update. Please try again.';
+                    errorMessage.textContent =
+                        'Could not confirm the update. Please try again.';
+
                     button.disabled = false;
                 }
             });

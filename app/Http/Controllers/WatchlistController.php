@@ -13,26 +13,37 @@ use Illuminate\View\View;
 
 class WatchlistController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $items = WatchlistItem::latest()->get();
+        abort_unless($request->user(), 401);
+
+        $items = WatchlistItem::where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
 
         return view('watchlist.index', ['items' => $items]);
     }
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        abort_unless($request->user(), 401);
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'tmdb_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $item = WatchlistItem::create($validated);
+        $item = new WatchlistItem($validated);
+        $item->user_id = $request->user()->id;
+        $item->save();
 
         if ($request->expectsJson()) {
             return response()->json([
                 'id' => $item->id,
-                'unwatched_count' => WatchlistItem::where('watched', false)->count(),
+                'unwatched_count' => WatchlistItem::where(
+                    'user_id',
+                    $request->user()->id,
+                )->where('watched', false)->count(),
             ], 201);
         }
 
@@ -43,6 +54,8 @@ class WatchlistController extends Controller
         Request $request,
         WatchlistItem $item,
     ): RedirectResponse|JsonResponse {
+        $this->checkOwnership($request, $item);
+
         $item->watched = true;
         $item->save();
 
@@ -55,8 +68,12 @@ class WatchlistController extends Controller
         return redirect('/watchlist');
     }
 
-    public function poster(WatchlistItem $item): RedirectResponse
-    {
+    public function poster(
+        Request $request,
+        WatchlistItem $item,
+    ): RedirectResponse {
+        $this->checkOwnership($request, $item);
+
         $movieId = $item->tmdb_id;
         $token = config('services.tmdb.read_token');
 
@@ -102,10 +119,25 @@ class WatchlistController extends Controller
         );
     }
 
-    public function destroy(WatchlistItem $item): RedirectResponse
-    {
+    public function destroy(
+        Request $request,
+        WatchlistItem $item,
+    ): RedirectResponse {
+        $this->checkOwnership($request, $item);
+
         $item->delete();
 
         return redirect('/watchlist');
+    }
+
+    private function checkOwnership(
+        Request $request,
+        WatchlistItem $item,
+    ): void {
+        abort_unless(
+            $request->user()
+                && $item->user_id === $request->user()->id,
+            404,
+        );
     }
 }
